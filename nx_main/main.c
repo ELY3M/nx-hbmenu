@@ -42,6 +42,8 @@ int main(int argc, char **argv)
     u64 start_tick=0;
     #endif
 
+    bool physfs_init = false;
+
     padConfigureInput(8, HidNpadStyleSet_NpadStandard);
     padInitializeAny(&g_pad);
     padRepeaterInitialize(&g_pad_repeater, 20, 10);
@@ -59,6 +61,9 @@ int main(int argc, char **argv)
         setsysGetColorSetId(&theme);
         setsysExit();
     }
+    else {
+        snprintf(errormsg, sizeof(errormsg)-1, "Error: setsysInitialize() failed: 2%03d-%04d", R_MODULE(rc), R_DESCRIPTION(rc));
+    }
 
     if (R_SUCCEEDED(rc)) {
         rc = textInit();
@@ -73,6 +78,9 @@ int main(int argc, char **argv)
         if (!PHYSFS_init(argv[0])) {
             rc = 1;
             snprintf(errormsg, sizeof(errormsg)-1, "Error: PHYSFS_init() failed: %s", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+        }
+        else {
+            physfs_init = true;
         }
     }
 
@@ -197,7 +205,7 @@ int main(int argc, char **argv)
     netloaderExit();
     powerExit();
     assetsExit();
-    PHYSFS_deinit();
+    if (physfs_init) PHYSFS_deinit();
 
     appletUnlockExit();
 
